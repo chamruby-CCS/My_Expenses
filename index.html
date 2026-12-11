@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="菜之記帳" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>菜之記帳</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.svg" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <span class="app-logo">📒</span>
+        <div>
+          <h1 id="header-title" class="header-title">記帳</h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-sync-now" class="icon-btn" title="同步 Google Sheet" aria-label="同步">
+          <span class="sync-icon">↻</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Main Content Views -->
+    <main class="app-main">
+      <!-- TAB 1: 記帳 (Add Transaction) -->
+      <section id="view-add" class="view active">
+        <div class="card entry-card">
+          <!-- Type Segmented Control -->
+          <div class="segmented-control two-cols" id="tx-type-tabs">
+            <button type="button" class="seg-btn active" data-type="expense">支出</button>
+            <button type="button" class="seg-btn" data-type="income">收入</button>
+          </div>
+
+          <!-- Amount & Currency Row -->
+          <div class="amount-box">
+            <select id="tx-currency" class="currency-select" aria-label="幣別">
+              <option value="HKD">HKD $</option>
+              <option value="JPY">JPY ¥</option>
+              <option value="TWD">TWD NT$</option>
+              <option value="SGD">SGD S$</option>
+              <option value="USD">USD US$</option>
+            </select>
+            <input
+              id="tx-amount"
+              type="number"
+              inputmode="decimal"
+              step="0.1"
+              min="0"
+              placeholder="0.0"
+              class="amount-input"
+              aria-label="金額"
+            />
+          </div>
+
+          <!-- Foreign Currency Rate Preview -->
+          <div id="fx-row" class="fx-row hidden">
+            <div class="fx-info">
+              <span>匯率 (1 <span id="fx-curr-label">JPY</span> ≈ HKD)</span>
+              <input id="tx-rate" type="number" inputmode="decimal" step="0.0001" class="fx-rate-input" />
+            </div>
+            <div class="fx-hkd-preview">
+              折合 HKD <strong id="fx-hkd-value">$0.00</strong>
+            </div>
+          </div>
+
+          <!-- Account Selector -->
+          <div id="account-from-group" class="form-group">
+            <label class="form-label" id="account-from-label">付款帳戶</label>
+            <div class="pill-group" id="tx-from-account-pills">
+              <button type="button" class="pill-btn active" data-account="私人">👤 私人</button>
+              <button type="button" class="pill-btn" data-account="菜&虎">🐯 菜&amp;虎</button>
+            </div>
+          </div>
+
+          <div id="account-to-group" class="form-group hidden">
+            <label class="form-label" id="account-to-label">收款帳戶</label>
+            <div class="pill-group" id="tx-to-account-pills">
+              <button type="button" class="pill-btn" data-account="私人">👤 私人</button>
+              <button type="button" class="pill-btn active" data-account="菜&虎">🐯 菜&amp;虎</button>
+            </div>
+          </div>
+
+          <!-- Category & Subcategory -->
+          <div id="category-section" class="form-group">
+            <div class="label-row">
+              <label class="form-label">分類</label>
+              <button type="button" id="btn-quick-manage-cat" class="link-btn">+ 管理分類</button>
+            </div>
+            <div id="tx-category-grid" class="chip-grid"></div>
+
+            <label class="form-label sub-label">子分類</label>
+            <div id="tx-subcategory-grid" class="chip-grid"></div>
+          </div>
+
+          <!-- Date & Note -->
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="tx-date">日期</label>
+              <input id="tx-date" type="date" class="input-field" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="tx-note">備註</label>
+              <input id="tx-note" type="text" placeholder="例如：午餐、管理費..." class="input-field" />
+            </div>
+          </div>
+
+          <!-- Inline Recurring Option -->
+          <div class="form-group">
+            <label class="toggle-row">
+              <input id="tx-is-recurring" type="checkbox" />
+              <span>🔁 設為重複項目（例如 Salary、月費）</span>
+            </label>
+            <div id="tx-recurring-options" class="recurring-inline-box hidden">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="tx-rec-freq">重複週期</label>
+                  <select id="tx-rec-freq" class="input-field compact">
+                    <option value="monthly">每月</option>
+                    <option value="weekly">每週</option>
+                    <option value="daily">每日</option>
+                    <option value="yearly">每年</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="tx-rec-end-type">結束條件</label>
+                  <select id="tx-rec-end-type" class="input-field compact">
+                    <option value="never">無限期</option>
+                    <option value="count">指定次數</option>
+                    <option value="deadline">指定 Deadline</option>
+                  </select>
+                </div>
+              </div>
+              <div id="tx-rec-count-group" class="form-group hidden">
+                <label class="form-label" for="tx-rec-max-count">總共重複次數（含本次）</label>
+                <input id="tx-rec-max-count" type="number" min="1" placeholder="例如：12" class="input-field compact" />
+              </div>
+              <div id="tx-rec-deadline-group" class="form-group hidden">
+                <label class="form-label" for="tx-rec-deadline">截止日期 (Deadline)</label>
+                <input id="tx-rec-deadline" type="date" class="input-field compact" />
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="btn-save-tx" class="primary-btn">儲存記帳</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: 明細 (Transactions History) -->
+      <section id="view-history" class="view">
+        <div class="filter-bar card">
+          <div class="pill-group" id="history-account-filter">
+            <button type="button" class="pill-btn active" data-account="ALL">全部帳戶</button>
+            <button type="button" class="pill-btn" data-account="私人">私人</button>
+            <button type="button" class="pill-btn" data-account="菜&虎">菜&amp;虎</button>
+          </div>
+          <div class="pill-group" id="history-range-pills">
+            <button type="button" class="pill-btn active" data-range="today">今天</button>
+            <button type="button" class="pill-btn" data-range="month">按月</button>
+            <button type="button" class="pill-btn" data-range="all">全部</button>
+          </div>
+          <div class="filter-row">
+            <input id="history-date" type="date" class="input-field compact" aria-label="篩選日期" />
+            <input id="history-month" type="month" class="input-field compact hidden" aria-label="篩選月份" />
+            <select id="history-category" class="input-field compact" aria-label="篩選分類">
+              <option value="ALL">全部分類</option>
+            </select>
+          </div>
+          <input id="history-search" type="search" placeholder="搜尋備註、分類或金額..." class="input-field" />
+        </div>
+
+        <div id="history-summary-bar" class="summary-strip"></div>
+        <div id="history-list" class="tx-list"></div>
+        <button type="button" id="btn-load-more" class="secondary-btn hidden">載入更多紀錄</button>
+      </section>
+
+      <!-- TAB 3: 報表 (Reports & Analytics) -->
+      <section id="view-reports" class="view">
+        <div class="filter-bar card">
+          <div class="pill-group" id="report-account-filter">
+            <button type="button" class="pill-btn active" data-account="私人">👤 私人</button>
+            <button type="button" class="pill-btn" data-account="菜&虎">🐯 菜&amp;虎</button>
+          </div>
+          <div class="filter-row">
+            <select id="report-period-type" class="input-field compact" aria-label="報表週期">
+              <option value="month">按月檢視</option>
+              <option value="year">按年檢視</option>
+              <option value="all">2016+ 總覽</option>
+            </select>
+            <select id="report-year" class="input-field compact" aria-label="選擇年份"></select>
+            <select id="report-month-num" class="input-field compact" aria-label="選擇月份">
+              <option value="01">1月</option>
+              <option value="02">2月</option>
+              <option value="03">3月</option>
+              <option value="04">4月</option>
+              <option value="05">5月</option>
+              <option value="06">6月</option>
+              <option value="07">7月</option>
+              <option value="08">8月</option>
+              <option value="09">9月</option>
+              <option value="10">10月</option>
+              <option value="11">11月</option>
+              <option value="12">12月</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- KPI Cards (in HKD) -->
+        <div class="kpi-grid">
+          <div class="kpi-card income">
+            <span class="kpi-label">總收入 (HKD)</span>
+            <strong id="kpi-income" class="kpi-val">$0</strong>
+          </div>
+          <div class="kpi-card expense">
+            <span class="kpi-label">總支出 (HKD)</span>
+            <strong id="kpi-expense" class="kpi-val">$0</strong>
+          </div>
+          <div class="kpi-card net">
+            <span class="kpi-label">淨收支 (HKD)</span>
+            <strong id="kpi-net" class="kpi-val">$0</strong>
+          </div>
+        </div>
+
+        <!-- Expense Category Breakdown -->
+        <div class="card">
+          <div class="label-row">
+            <h3 class="card-title">支出分類佔比</h3>
+            <button type="button" id="btn-toggle-report-type" class="link-btn">切換看收入</button>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-category"></canvas>
+          </div>
+          <div id="category-breakdown-list" class="breakdown-list"></div>
+        </div>
+
+        <!-- Subcategory Drilldown Card -->
+        <div id="subcategory-drilldown-card" class="card hidden">
+          <div class="label-row">
+            <h3 id="drilldown-title" class="card-title">子分類明細</h3>
+            <button type="button" id="btn-close-drilldown" class="link-btn">關閉</button>
+          </div>
+          <div id="subcategory-breakdown-list" class="breakdown-list"></div>
+        </div>
+
+        <!-- Monthly Trend Chart -->
+        <div class="card">
+          <div class="label-row">
+            <h3 id="trend-title" class="card-title" style="margin-bottom:0;">近 12 個月收支趨勢 (HKD)</h3>
+            <button type="button" id="btn-reset-trend" class="link-btn hidden">✕ 返回全部收支</button>
+          </div>
+          <div id="trend-summary" class="muted-text" style="margin:6px 0 8px;"></div>
+          <div class="chart-wrap tall">
+            <canvas id="chart-trend"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: 設定 (Settings: Categories, Recurring, Google Sheet) -->
+      <section id="view-settings" class="view">
+        <!-- Google Sheet Sync Card -->
+        <div class="card">
+          <h3 class="card-title">☁️ Google Sheet 背景同步（免登入）</h3>
+          <p class="muted-text" id="gsheet-desc">
+            透過 Google Apps Script 橋樑在背後自動讀寫你的 Google Sheet，手機上完全不用登入 Google 帳號；需要查看表格時再到電腦打開 Google Sheets 即可。
+          </p>
+          <div class="form-group">
+            <label class="form-label" for="cfg-webapp-url">Apps Script Web App 網址</label>
+            <input id="cfg-webapp-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="input-field" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cfg-token">專屬同步密碼 (SECRET_TOKEN)</label>
+            <input id="cfg-token" type="password" placeholder="你在 Code.gs 設定的密碼" class="input-field" />
+          </div>
+          <div class="btn-stack">
+            <button type="button" id="btn-save-bridge" class="primary-btn">儲存並從 Google Sheet 同步</button>
+            <button type="button" id="btn-upload-seed" class="secondary-btn">將本機 2016+ 紀錄上傳至 Google Sheet（首次建立用）</button>
+          </div>
+        </div>
+
+        <!-- Recurring Rules Card -->
+        <div class="card">
+          <div class="label-row">
+            <h3 class="card-title">🔁 重複項目（如 Salary）</h3>
+            <button type="button" id="btn-add-recurring" class="pill-action-btn">+ 新增</button>
+          </div>
+          <p class="muted-text">每次開啟 App 時會自動檢查到期項目並補登，可設定次數上限或截止日期。</p>
+          <div id="recurring-list" class="settings-list"></div>
+        </div>
+
+        <!-- Category & Subcategory Manager Card -->
+        <div class="card">
+          <div class="label-row">
+            <h3 class="card-title">🏷️ 分類與子分類管理</h3>
+            <button type="button" id="btn-add-category" class="pill-action-btn">+ 新增分類</button>
+          </div>
+          <div id="category-manager-list" class="settings-list"></div>
+        </div>
+
+        <!-- Data Tools Card -->
+        <div class="card">
+          <h3 class="card-title">💾 資料與備份</h3>
+          <div class="btn-stack">
+            <button type="button" id="btn-load-seed" class="secondary-btn">載入 2016+ 初始紀錄（17,650 筆）</button>
+            <button type="button" id="btn-export-csv" class="secondary-btn">匯出全部紀錄為 CSV</button>
+            <button type="button" id="btn-reset-local" class="danger-btn">清除本機快取資料</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Bar -->
+    <nav class="bottom-nav" aria-label="主導覽列">
+      <button type="button" class="nav-btn active" data-tab="add">
+        <span class="nav-icon">✏️</span>
+        <span class="nav-label">記帳</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="history">
+        <span class="nav-icon">📋</span>
+        <span class="nav-label">明細</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="reports">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">報表</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="settings">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">設定</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal: Edit Transaction -->
+  <div id="modal-edit-tx" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>編輯紀錄</h3>
+        <button type="button" class="icon-btn modal-close" data-close="modal-edit-tx">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-tx-id" />
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">幣別</label>
+            <select id="edit-tx-currency" class="input-field">
+              <option value="HKD">HKD</option>
+              <option value="JPY">JPY</option>
+              <option value="TWD">TWD</option>
+              <option value="SGD">SGD</option>
+              <option value="USD">USD</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">金額</label>
+            <input id="edit-tx-amount" type="number" step="0.1" class="input-field" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">匯率 (對 HKD)</label>
+            <input id="edit-tx-rate" type="number" step="0.0001" class="input-field" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">日期</label>
+            <input id="edit-tx-date" type="date" class="input-field" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">分類</label>
+            <select id="edit-tx-category" class="input-field"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">子分類</label>
+            <select id="edit-tx-subcategory" class="input-field"></select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">付款帳戶</label>
+            <select id="edit-tx-from" class="input-field">
+              <option value="">（無）</option>
+              <option value="私人">私人</option>
+              <option value="菜&虎">菜&amp;虎</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">收款帳戶</label>
+            <select id="edit-tx-to" class="input-field">
+              <option value="">（無）</option>
+              <option value="私人">私人</option>
+              <option value="菜&虎">菜&amp;虎</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">備註</label>
+          <input id="edit-tx-note" type="text" class="input-field" />
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btn-delete-tx" class="danger-btn">刪除</button>
+          <button type="button" id="btn-update-tx" class="primary-btn">儲存修改</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add/Edit Recurring Rule -->
+  <div id="modal-recurring" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="rec-modal-title">新增重複項目</h3>
+        <button type="button" class="icon-btn modal-close" data-close="modal-recurring">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="rec-id" />
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">類型</label>
+            <select id="rec-type" class="input-field">
+              <option value="income">收入</option>
+              <option value="expense">支出</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">帳戶</label>
+            <select id="rec-account" class="input-field">
+              <option value="私人">私人</option>
+              <option value="菜&虎">菜&amp;虎</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">幣別</label>
+            <select id="rec-currency" class="input-field">
+              <option value="HKD">HKD</option>
+              <option value="JPY">JPY</option>
+              <option value="TWD">TWD</option>
+              <option value="SGD">SGD</option>
+              <option value="USD">USD</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">金額</label>
+            <input id="rec-amount" type="number" step="0.1" class="input-field" placeholder="例如：30000" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">分類</label>
+            <select id="rec-category" class="input-field"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">子分類</label>
+            <select id="rec-subcategory" class="input-field"></select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">重複週期</label>
+            <select id="rec-frequency" class="input-field">
+              <option value="monthly">每月</option>
+              <option value="weekly">每週</option>
+              <option value="daily">每日</option>
+              <option value="yearly">每年</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">開始日期</label>
+            <input id="rec-start" type="date" class="input-field" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">結束條件</label>
+          <select id="rec-end-type" class="input-field">
+            <option value="never">無限期重複</option>
+            <option value="count">指定重複次數</option>
+            <option value="deadline">指定截止日期 (Deadline)</option>
+          </select>
+        </div>
+        <div id="rec-count-group" class="form-group hidden">
+          <label class="form-label">總共重複次數</label>
+          <input id="rec-max-count" type="number" min="1" placeholder="例如：12" class="input-field" />
+        </div>
+        <div id="rec-deadline-group" class="form-group hidden">
+          <label class="form-label">截止日期 (Deadline)</label>
+          <input id="rec-deadline" type="date" class="input-field" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">備註</label>
+          <input id="rec-note" type="text" placeholder="例如：Monthly Salary" class="input-field" />
+        </div>
+        <button type="button" id="btn-save-recurring" class="primary-btn">儲存重複規則</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Category / Subcategory -->
+  <div id="modal-category" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>新增分類</h3>
+        <button type="button" class="icon-btn modal-close" data-close="modal-category">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">類型</label>
+          <select id="cat-new-type" class="input-field">
+            <option value="expense">支出</option>
+            <option value="income">收入</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">分類名稱</label>
+          <input id="cat-new-name" type="text" placeholder="例如：寵物、投資" class="input-field" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">預設子分類（可用逗號分隔）</label>
+          <input id="cat-new-subs" type="text" placeholder="例如：貓糧, 看醫生, 玩具" class="input-field" />
+        </div>
+        <button type="button" id="btn-save-new-cat" class="primary-btn">新增分類</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

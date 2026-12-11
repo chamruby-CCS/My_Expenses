@@ -1,0 +1,24 @@
+{
+  "name": "菜之記帳",
+  "short_name": "菜之記帳",
+  "description": "專為 iPhone 設計的個人與菜&虎雙帳戶記帳 PWA，支援 Google Sheet 同步、多幣別匯率換算、重複項目與視覺化報表。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
