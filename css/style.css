@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   --bg: #0f172a;
   --surface: #1e293b;
   --surface-2: #273449;
@@ -27,7 +27,7 @@ html, body {
   background: var(--bg);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Microsoft JhengHei", sans-serif;
-  font-size: 15px;
+  font-size: 21px;
   line-height: 1.45;
   overscroll-behavior-y: contain;
 }
@@ -62,17 +62,17 @@ html, body {
 }
 
 .app-logo {
-  font-size: 24px;
+  font-size: 31px;
 }
 
 .header-title {
   margin: 0;
-  font-size: 18px;
+  font-size: 24px;
   font-weight: 700;
 }
 
 .sync-status {
-  font-size: 11px;
+  font-size: 17px;
   color: var(--text-muted);
 }
 
@@ -83,7 +83,7 @@ html, body {
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
-  font-size: 17px;
+  font-size: 23px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -119,13 +119,13 @@ html, body {
 
 .card-title {
   margin: 0 0 12px;
-  font-size: 15px;
+  font-size: 21px;
   font-weight: 600;
 }
 
 .muted-text {
   margin: 0 0 12px;
-  font-size: 13px;
+  font-size: 19px;
   color: var(--text-muted);
 }
 
@@ -149,7 +149,7 @@ html, body {
   color: var(--text-muted);
   padding: 9px 6px;
   border-radius: 9px;
-  font-size: 14px;
+  font-size: 20px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -187,7 +187,7 @@ html, body {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 8px 10px;
-  font-size: 14px;
+  font-size: 20px;
   font-weight: 600;
 }
 
@@ -197,7 +197,7 @@ html, body {
   background: transparent;
   border: none;
   color: var(--text);
-  font-size: 28px;
+  font-size: 35px;
   font-weight: 700;
   text-align: right;
   outline: none;
@@ -213,7 +213,7 @@ html, body {
   border-radius: 12px;
   padding: 8px 12px;
   margin-bottom: 14px;
-  font-size: 12px;
+  font-size: 18px;
 }
 
 .fx-info {
@@ -229,7 +229,7 @@ html, body {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 4px 6px;
-  font-size: 12px;
+  font-size: 18px;
 }
 
 /* Forms & Pills */
@@ -245,7 +245,7 @@ html, body {
 
 .form-label {
   display: block;
-  font-size: 12px;
+  font-size: 18px;
   color: var(--text-muted);
   margin-bottom: 6px;
   font-weight: 600;
@@ -269,13 +269,13 @@ html, body {
   border: 1px solid var(--border);
   border-radius: 11px;
   padding: 10px 12px;
-  font-size: 14px;
+  font-size: 20px;
   outline: none;
 }
 
 .input-field.compact {
   padding: 8px 10px;
-  font-size: 13px;
+  font-size: 19px;
 }
 
 .pill-group {
@@ -292,7 +292,7 @@ html, body {
   border: 1px solid var(--border);
   background: var(--bg);
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 19px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -315,7 +315,7 @@ html, body {
   border: 1px solid var(--border);
   background: var(--bg);
   color: var(--text);
-  font-size: 13px;
+  font-size: 19px;
   cursor: pointer;
 }
 
@@ -332,7 +332,7 @@ html, body {
   padding: 13px 16px;
   border-radius: 12px;
   border: none;
-  font-size: 15px;
+  font-size: 21px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -370,7 +370,7 @@ html, body {
   background: none;
   border: none;
   color: var(--primary);
-  font-size: 13px;
+  font-size: 19px;
   font-weight: 600;
   cursor: pointer;
   padding: 0;
@@ -382,7 +382,7 @@ html, body {
   border: 1px solid rgba(56, 189, 248, 0.35);
   border-radius: 16px;
   padding: 5px 12px;
-  font-size: 12px;
+  font-size: 18px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -397,7 +397,7 @@ html, body {
 
 .section-header h3 {
   margin: 0;
-  font-size: 14px;
+  font-size: 20px;
   color: var(--text-muted);
 }
 
@@ -426,14 +426,14 @@ html, body {
 
 .tx-cat {
   font-weight: 600;
-  font-size: 14px;
+  font-size: 20px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .tx-meta {
-  font-size: 12px;
+  font-size: 18px;
   color: var(--text-muted);
   margin-top: 2px;
   white-space: nowrap;
@@ -448,7 +448,7 @@ html, body {
 
 .tx-amount {
   font-weight: 700;
-  font-size: 15px;
+  font-size: 21px;
 }
 
 .tx-amount.expense { color: var(--expense); }
@@ -456,7 +456,7 @@ html, body {
 .tx-amount.transfer { color: var(--transfer); }
 
 .tx-hkd-sub {
-  font-size: 11px;
+  font-size: 17px;
   color: var(--text-muted);
 }
 
@@ -475,7 +475,7 @@ html, body {
 .summary-strip {
   display: flex;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 18px;
   color: var(--text-muted);
   padding: 4px 4px 10px;
 }
@@ -498,13 +498,13 @@ html, body {
 
 .kpi-label {
   display: block;
-  font-size: 11px;
+  font-size: 17px;
   color: var(--text-muted);
   margin-bottom: 4px;
 }
 
 .kpi-val {
-  font-size: 15px;
+  font-size: 21px;
   font-weight: 700;
 }
 
@@ -528,12 +528,12 @@ html, body {
 }
 
 .acc-name {
-  font-size: 12px;
+  font-size: 18px;
   color: var(--text-muted);
 }
 
 .acc-val {
-  font-size: 16px;
+  font-size: 22px;
 }
 
 /* Charts & Breakdown */
@@ -560,7 +560,7 @@ html, body {
 .breakdown-top {
   display: flex;
   justify-content: space-between;
-  font-size: 13px;
+  font-size: 19px;
   margin-bottom: 4px;
 }
 
@@ -612,7 +612,7 @@ html, body {
   background: var(--surface-2);
   padding: 4px 10px;
   border-radius: 14px;
-  font-size: 12px;
+  font-size: 18px;
 }
 
 .sub-chip button {
@@ -621,7 +621,7 @@ html, body {
   color: var(--text-muted);
   cursor: pointer;
   padding: 0;
-  font-size: 12px;
+  font-size: 18px;
 }
 
 /* Bottom Navigation */
@@ -659,11 +659,11 @@ html, body {
 }
 
 .nav-icon {
-  font-size: 20px;
+  font-size: 26px;
 }
 
 .nav-label {
-  font-size: 11px;
+  font-size: 17px;
   font-weight: 600;
 }
 
@@ -699,7 +699,7 @@ html, body {
 
 .modal-header h3 {
   margin: 0;
-  font-size: 17px;
+  font-size: 23px;
 }
 
 /* Toast */
@@ -714,7 +714,7 @@ html, body {
   border: 1px solid var(--primary);
   padding: 10px 16px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 19px;
   font-weight: 600;
   box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
   max-width: 90%;
@@ -729,7 +729,7 @@ html, body {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: 20px;
   font-weight: 600;
   cursor: pointer;
   padding: 6px 0;
@@ -751,6 +751,6 @@ html, body {
 
 .sub-chip-edit {
   color: var(--primary) !important;
-  font-size: 11px !important;
+  font-size: 17px !important;
 }
 
